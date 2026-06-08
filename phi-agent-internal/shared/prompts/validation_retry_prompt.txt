@@ -1,0 +1,7 @@
+The previous response failed validation for the reasons below.
+
+Return the complete analysis again as one raw valid JSON object only.
+Do not include markdown fences, prose, or fields that are unsupported by the input data.
+
+Validation errors:
+{validation_errors}

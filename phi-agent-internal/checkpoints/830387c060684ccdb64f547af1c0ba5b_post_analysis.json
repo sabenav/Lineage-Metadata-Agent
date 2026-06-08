@@ -1,0 +1,283 @@
+{
+  "checkpoint_id": "830387c060684ccdb64f547af1c0ba5b_post_analysis",
+  "run_id": "830387c060684ccdb64f547af1c0ba5b",
+  "checkpoint_name": "post_analysis",
+  "created_at": "2026-05-19T21:08:35.957491+00:00",
+  "status": "RESOLVED",
+  "data": {
+    "summary": {
+      "total_nodes": 9,
+      "total_edges": 8,
+      "pipeline_stages": 3,
+      "overall_health": "At Risk",
+      "top_observations": [
+        "The final output table 'claims_summary' has an extremely low row count of 6, which is a strong indicator of a data filtering error or incomplete processing.",
+        "The 'policies_trusted' table is a critical fan-out node, acting as a single point of failure for three downstream analytics assets, including the target table.",
+        "The 'total_claim_amount' column in the summary table uses an INTEGER data type, which risks precision loss for financial calculations.",
+        "The pipeline follows a clear three-layer (landing, trusted, analytics) architecture, which is a good practice for data modularity and governance."
+      ]
+    },
+    "key_components": {
+      "source_systems": [
+        {
+          "name": "bigquery:anz-cloud-migration.landing_layer.claims_raw",
+          "description": "Inferred to be the initial ingestion point for raw insurance claim records. No metadata provided, but likely contains details per claim event before any cleaning or validation.",
+          "type": "raw_ingestion"
+        },
+        {
+          "name": "bigquery:anz-cloud-migration.landing_layer.policies_raw",
+          "description": "Inferred to be the initial ingestion point for raw insurance policy records. No metadata provided, but likely contains policy details like type, coverage, and effective dates.",
+          "type": "raw_ingestion"
+        },
+        {
+          "name": "bigquery:anz-cloud-migration.landing_layer.policyholders_raw",
+          "description": "Inferred to be the initial ingestion point for raw policyholder information. No metadata provided, but likely contains customer details associated with policies.",
+          "type": "raw_ingestion"
+        }
+      ],
+      "transformation_layers": [
+        {
+          "name": "bigquery:anz-cloud-migration.trusted_layer.policyholders_trusted",
+          "logic_summary": "This table processes data from 'policyholders_raw'. Its purpose is inferred to be cleaning, validating, and deduplicating raw policyholder records to create a conformed master view of policyholders.",
+          "type": "cleanse_validate"
+        },
+        {
+          "name": "bigquery:anz-cloud-migration.trusted_layer.policies_trusted",
+          "logic_summary": "This table enriches data from 'policies_raw' by joining it with conformed data from 'policyholders_trusted'. It likely combines policy details with policyholder information to create a comprehensive, trusted policy record.",
+          "type": "enrich_join"
+        },
+        {
+          "name": "bigquery:anz-cloud-migration.trusted_layer.claims_trusted",
+          "logic_summary": "This table processes data from 'claims_raw' and enriches it by joining with 'policies_trusted'. It likely cleanses raw claim data and adds policy-level context (e.g., policy type) needed for downstream analysis.",
+          "type": "enrich_join"
+        }
+      ],
+      "output_layers": [
+        {
+          "name": "bigquery:anz-cloud-migration.analytics_layer.claims_summary",
+          "description": "This table provides summarized information about insurance claims, aggregating data by 'policy_type' and 'claim_status'. It is designed for high-level operational and financial reporting on claim volumes and financial impacts, as evidenced by columns like 'total_claims' and 'total_claim_amount'.",
+          "type": "reporting_table",
+          "consumers": []
+        },
+        {
+          "name": "bigquery:anz-cloud-migration.analytics_layer.policy_performance_dashboard",
+          "description": "This asset is inferred to be a data source for a dashboard focused on policy performance. It consumes data from 'policies_trusted', suggesting it analyzes metrics related to policies.",
+          "type": "dashboard_feed",
+          "consumers": []
+        },
+        {
+          "name": "bigquery:anz-cloud-migration.analytics_layer.customer_risk_dashboard",
+          "description": "This asset is inferred to be a data source for a dashboard focused on customer risk. It consumes data from 'policies_trusted', suggesting it analyzes risk profiles based on policy and policyholder data.",
+          "type": "dashboard_feed",
+          "consumers": []
+        }
+      ]
+    },
+    "dependency_analysis": {
+      "critical_chains": [
+        {
+          "chain_id": "CC-01",
+          "nodes": [
+            "bigquery:anz-cloud-migration.landing_layer.claims_raw",
+            "bigquery:anz-cloud-migration.landing_layer.policies_raw",
+            "bigquery:anz-cloud-migration.landing_layer.policyholders_raw",
+            "bigquery:anz-cloud-migration.trusted_layer.policyholders_trusted",
+            "bigquery:anz-cloud-migration.trusted_layer.policies_trusted",
+            "bigquery:anz-cloud-migration.trusted_layer.claims_trusted",
+            "bigquery:anz-cloud-migration.analytics_layer.claims_summary"
+          ],
+          "description": "This end-to-end chain transforms raw operational data into a high-level financial and operational report. It starts by ingesting raw policyholder, policy, and claim data. This data is then cleaned and joined in the 'trusted_layer' to create conformed entities. Finally, the 'claims_trusted' data is aggregated to produce the 'claims_summary' table, which groups claims by policy type and status.",
+          "business_impact": "This chain directly supports high-level operational and financial reporting on insurance claims.",
+          "risk_if_broken": "Failure or data corruption anywhere in this chain will result in stale or inaccurate claims summary reports, potentially impacting financial reconciliation, operational monitoring, and business decision-making regarding claim trends."
+        }
+      ],
+      "highest_fanout_nodes": [
+        {
+          "node": "bigquery:anz-cloud-migration.trusted_layer.policies_trusted",
+          "downstream_count": 3,
+          "dependents": [
+            "bigquery:anz-cloud-migration.trusted_layer.claims_trusted",
+            "bigquery:anz-cloud-migration.analytics_layer.policy_performance_dashboard",
+            "bigquery:anz-cloud-migration.analytics_layer.customer_risk_dashboard"
+          ]
+        }
+      ],
+      "highest_fanin_nodes": [
+        {
+          "node": "bigquery:anz-cloud-migration.trusted_layer.claims_trusted",
+          "upstream_count": 2,
+          "sources": [
+            "bigquery:anz-cloud-migration.landing_layer.claims_raw",
+            "bigquery:anz-cloud-migration.trusted_layer.policies_trusted"
+          ]
+        },
+        {
+          "node": "bigquery:anz-cloud-migration.trusted_layer.policies_trusted",
+          "upstream_count": 2,
+          "sources": [
+            "bigquery:anz-cloud-migration.landing_layer.policies_raw",
+            "bigquery:anz-cloud-migration.trusted_layer.policyholders_trusted"
+          ]
+        }
+      ]
+    },
+    "risk_assessment": [
+      {
+        "risk_id": "R-01",
+        "risk_type": "Single Point of Failure",
+        "affected_nodes": [
+          "bigquery:anz-cloud-migration.trusted_layer.policies_trusted",
+          "bigquery:anz-cloud-migration.trusted_layer.claims_trusted",
+          "bigquery:anz-cloud-migration.analytics_layer.claims_summary",
+          "bigquery:anz-cloud-migration.analytics_layer.policy_performance_dashboard",
+          "bigquery:anz-cloud-migration.analytics_layer.customer_risk_dashboard"
+        ],
+        "severity": "High",
+        "rationale": "The 'policies_trusted' table is a critical hub with a fan-out to three separate analytics assets. A failure, delay, or data quality issue in this single table will propagate downstream and disrupt claims reporting, policy performance analysis, and customer risk assessment simultaneously.",
+        "mitigation": "Implement comprehensive data quality checks and automated alerting on 'policies_trusted'. Establish a clear ownership and support model for this critical asset. Consider creating certified downstream views to decouple consumers from its underlying logic."
+      },
+      {
+        "risk_id": "R-02",
+        "risk_type": "Data Precision Loss",
+        "affected_nodes": [
+          "bigquery:anz-cloud-migration.analytics_layer.claims_summary"
+        ],
+        "severity": "Medium",
+        "rationale": "The 'total_claim_amount' column is an INTEGER type. Financial values often require decimal precision. Storing claim amounts as integers can lead to rounding errors and inaccurate financial reporting, especially when aggregating large volumes of data.",
+        "mitigation": "Change the data type of 'total_claim_amount' to a fixed-precision type like NUMERIC or BIGNUMERIC in BigQuery. Update the upstream transformation logic to handle and load the data in this new format."
+      },
+      {
+        "risk_id": "R-03",
+        "risk_type": "Stale Data",
+        "affected_nodes": [
+          "bigquery:anz-cloud-migration.analytics_layer.claims_summary"
+        ],
+        "severity": "Medium",
+        "rationale": "The table was last modified on '2026-05-11', four days after its creation date. If this table is intended for daily operational reporting, this latency indicates a potential pipeline scheduling issue, performance bottleneck, or recurring failure. The lack of a formal SLA is also a risk.",
+        "mitigation": "Define and document a Service Level Agreement (SLA) for data freshness. Implement monitoring on the pipeline's execution time and end-to-end latency to ensure it meets the defined SLA. Investigate the cause of the multi-day refresh cycle."
+      }
+    ],
+    "optimization_opportunities": [
+      {
+        "opportunity_id": "O-01",
+        "type": "Schema Refinement",
+        "affected_nodes": [
+          "bigquery:anz-cloud-migration.analytics_layer.claims_summary"
+        ],
+        "description": "The 'total_claim_amount' column uses an INTEGER type, which is inappropriate for financial data. Changing this to a NUMERIC or BIGNUMERIC type would prevent data loss and improve the reliability of financial calculations.",
+        "suggested_action": "Execute an ALTER TABLE statement to change the column type to NUMERIC. Update the upstream ETL process to cast the value correctly, ensuring no precision is lost during transformation.",
+        "expected_benefit": "Increased accuracy and reliability of financial reporting derived from this table."
+      },
+      {
+        "opportunity_id": "O-02",
+        "type": "Calculation On-Demand",
+        "affected_nodes": [
+          "bigquery:anz-cloud-migration.analytics_layer.claims_summary"
+        ],
+        "description": "The 'avg_claim_amount' column is pre-calculated and stored in the table. This value can be easily derived at query time by dividing 'total_claim_amount' by 'total_claims'.",
+        "suggested_action": "Remove the 'avg_claim_amount' column from the table and the upstream ETL logic. Educate downstream users to calculate this average in their BI tools or queries (e.g., `SAFE_DIVIDE(SUM(total_claim_amount), SUM(total_claims))`).",
+        "expected_benefit": "Simplification of the ETL pipeline, reduced storage footprint, and increased flexibility for consumers to perform their own average calculations on different data slices."
+      }
+    ],
+    "anomalies": [
+      {
+        "anomaly_id": "A-01",
+        "type": "Low Row Count",
+        "location": "bigquery:anz-cloud-migration.analytics_layer.claims_summary",
+        "description": "The table 'claims_summary' contains only 6 rows. For a table described as summarizing insurance claims for 'high-level operational and financial reporting', this number is exceptionally low and suggests a potential issue.",
+        "resolution": "Investigate the transformation logic that populates this table. Check for incorrect JOIN conditions, overly restrictive WHERE clauses, or a data processing error that is causing most of the source data from 'claims_trusted' to be filtered out."
+      },
+      {
+        "anomaly_id": "A-02",
+        "type": "Future Timestamps",
+        "location": "bigquery:anz-cloud-migration.analytics_layer.claims_summary",
+        "description": "The table's creation and modification timestamps ('2026-05-07' and '2026-05-11') are set in the future. This indicates that the data is likely synthetic or generated in a test environment with an incorrect system clock.",
+        "resolution": "Verify the source of the data and the environment it was generated in. If this is production data, investigate and correct the system clock of the process that writes to this table. If it is test data, it should be clearly marked as such."
+      },
+      {
+        "anomaly_id": "A-03",
+        "type": "Inconsistent Aggregation Logic",
+        "location": "bigquery:anz-cloud-migration.analytics_layer.claims_summary",
+        "description": "The table includes 'total_claims' and 'approved_claims' but is grouped by 'claim_status'. This seems redundant. If a row has 'claim_status' = 'Approved', then 'total_claims' should equal 'approved_claims' for that row, making one of the columns unnecessary for that specific status.",
+        "resolution": "Review the aggregation logic. It may be more efficient to have a single 'claim_count' column and rely on the 'claim_status' dimension for filtering, or to pivot the statuses into columns if there is a fixed, small set of them."
+      }
+    ],
+    "impact_analysis": [
+      {
+        "node": "bigquery:anz-cloud-migration.trusted_layer.policies_trusted",
+        "criticality": "High",
+        "downstream_dependents": [
+          "bigquery:anz-cloud-migration.trusted_layer.claims_trusted",
+          "bigquery:anz-cloud-migration.analytics_layer.policy_performance_dashboard",
+          "bigquery:anz-cloud-migration.analytics_layer.customer_risk_dashboard"
+        ],
+        "blast_radius": "A failure or data quality issue in 'policies_trusted' will have a wide blast radius, impacting the entire claims reporting chain via 'claims_trusted' and also directly breaking the 'policy_performance_dashboard' and 'customer_risk_dashboard' assets. This would cause a simultaneous failure across operational reporting, performance analytics, and risk management.",
+        "mitigation": "Implement strict data quality contracts on this table with proactive monitoring. Any changes to this table's schema or logic should undergo a rigorous review process with stakeholder sign-off from all three downstream consumption domains."
+      }
+    ],
+    "recommendations": [
+      {
+        "priority": "P1",
+        "title": "Investigate and Remediate Low Row Count in Claims Summary",
+        "description": "The most critical finding is the 6-row count in 'claims_summary'. This suggests the table is not correctly reflecting the underlying data. The transformation logic feeding this table must be investigated immediately to find the root cause, which is likely an incorrect filter or join.",
+        "linked_risks": [],
+        "linked_opportunities": [],
+        "effort": "Medium",
+        "impact": "High"
+      },
+      {
+        "priority": "P1",
+        "title": "Fortify the 'policies_trusted' Single Point of Failure",
+        "description": "The 'policies_trusted' table is a critical dependency for three analytics assets. It must be hardened with data quality checks (e.g., for null keys, freshness, row count anomalies) and have automated alerting to prevent widespread outages.",
+        "linked_risks": [
+          "R-01"
+        ],
+        "linked_opportunities": [],
+        "effort": "Medium",
+        "impact": "High"
+      },
+      {
+        "priority": "P2",
+        "title": "Correct Financial Data Type for Claim Amounts",
+        "description": "To ensure financial accuracy, change the data type of 'total_claim_amount' in 'claims_summary' from INTEGER to NUMERIC. This prevents precision loss and aligns the schema with best practices for handling monetary values.",
+        "linked_risks": [
+          "R-02"
+        ],
+        "linked_opportunities": [
+          "O-01"
+        ],
+        "effort": "Low",
+        "impact": "Medium"
+      },
+      {
+        "priority": "P3",
+        "title": "Establish and Monitor Data Freshness SLAs",
+        "description": "Define and document the expected data freshness for 'claims_summary' and other analytics outputs. Implement pipeline monitoring to track latency and alert on SLA breaches to improve reliability and user trust.",
+        "linked_risks": [
+          "R-03"
+        ],
+        "linked_opportunities": [],
+        "effort": "Low",
+        "impact": "Medium"
+      }
+    ],
+    "metadata": {
+      "analysis_timestamp": "2026-05-19T20:35:52.385579+00:00",
+      "analysis_goals": [
+        "Data lineage review",
+        "Pipeline risk assessment",
+        "Architectural optimisation"
+      ],
+      "lineage_tool_source": "Provided JSON Input"
+    }
+  },
+  "decision": {
+    "action": "APPROVE",
+    "user_email": "abc@hcl.com",
+    "timestamp": "2026-05-19T21:15:42.670614+00:00",
+    "justification": "APPROVE by reviewer",
+    "edits": null,
+    "new_guardrail": null
+  },
+  "resolved_at": "2026-05-19T21:15:42.671580+00:00"
+}

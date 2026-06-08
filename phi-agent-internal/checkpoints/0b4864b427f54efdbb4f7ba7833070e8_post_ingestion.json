@@ -1,0 +1,591 @@
+{
+  "checkpoint_id": "0b4864b427f54efdbb4f7ba7833070e8_post_ingestion",
+  "run_id": "0b4864b427f54efdbb4f7ba7833070e8",
+  "checkpoint_name": "post_ingestion",
+  "created_at": "2026-05-20T04:42:43.264736+00:00",
+  "status": "RESOLVED",
+  "data": {
+    "table": "bigquery:anz-cloud-migration.analytics_layer.claims_summary",
+    "lineage": [
+      {
+        "source": "bigquery:anz-cloud-migration.trusted_layer.claims_trusted",
+        "target": "bigquery:anz-cloud-migration.analytics_layer.claims_summary"
+      },
+      {
+        "source": "bigquery:anz-cloud-migration.trusted_layer.policies_trusted",
+        "target": "bigquery:anz-cloud-migration.trusted_layer.claims_trusted"
+      },
+      {
+        "source": "bigquery:anz-cloud-migration.landing_layer.claims_raw",
+        "target": "bigquery:anz-cloud-migration.trusted_layer.claims_trusted"
+      },
+      {
+        "source": "bigquery:anz-cloud-migration.landing_layer.policies_raw",
+        "target": "bigquery:anz-cloud-migration.trusted_layer.policies_trusted"
+      },
+      {
+        "source": "bigquery:anz-cloud-migration.trusted_layer.policyholders_trusted",
+        "target": "bigquery:anz-cloud-migration.trusted_layer.policies_trusted"
+      },
+      {
+        "source": "bigquery:anz-cloud-migration.trusted_layer.policies_trusted",
+        "target": "bigquery:anz-cloud-migration.analytics_layer.policy_performance_dashboard"
+      },
+      {
+        "source": "bigquery:anz-cloud-migration.trusted_layer.policies_trusted",
+        "target": "bigquery:anz-cloud-migration.analytics_layer.customer_risk_dashboard"
+      },
+      {
+        "source": "bigquery:anz-cloud-migration.landing_layer.policyholders_raw",
+        "target": "bigquery:anz-cloud-migration.trusted_layer.policyholders_trusted"
+      }
+    ],
+    "metadata": {
+      "table_name": "claims_summary",
+      "dataset": "analytics_layer",
+      "project": "anz-cloud-migration",
+      "num_rows": 6,
+      "created": "2026-05-07 12:06:57.452000+00:00",
+      "modified": "2026-05-11 09:49:52.937000+00:00",
+      "description": "This table provides summarized information about insurance claims. It aggregates claim data based on specific characteristics. The table supports analysis of claim volumes and financial impacts. It also facilitates understanding of claim processing outcomes. This resource is valuable for high-level operational and financial reporting."
+    },
+    "columns": [
+      {
+        "name": "policy_type",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "This column contains the type of insurance policy associated with the claims."
+      },
+      {
+        "name": "claim_status",
+        "type": "STRING",
+        "mode": "NULLABLE",
+        "description": "This column holds the current status of the insurance claims."
+      },
+      {
+        "name": "total_claims",
+        "type": "INTEGER",
+        "mode": "NULLABLE",
+        "description": "This column stores the total count of claims."
+      },
+      {
+        "name": "total_claim_amount",
+        "type": "INTEGER",
+        "mode": "NULLABLE",
+        "description": "This column contains the aggregated financial value of all claims."
+      },
+      {
+        "name": "avg_claim_amount",
+        "type": "FLOAT",
+        "mode": "NULLABLE",
+        "description": "This column holds the average financial value per claim."
+      },
+      {
+        "name": "approved_claims",
+        "type": "INTEGER",
+        "mode": "NULLABLE",
+        "description": "This column stores the count of claims that have been approved."
+      }
+    ],
+    "lineage_tables_metadata": {
+      "anz-cloud-migration.analytics_layer.claims_summary": {
+        "metadata": {
+          "table_name": "claims_summary",
+          "dataset": "analytics_layer",
+          "project": "anz-cloud-migration",
+          "num_rows": 6,
+          "created": "2026-05-07 12:06:57.452000+00:00",
+          "modified": "2026-05-11 09:49:52.937000+00:00",
+          "description": "This table provides summarized information about insurance claims. It aggregates claim data based on specific characteristics. The table supports analysis of claim volumes and financial impacts. It also facilitates understanding of claim processing outcomes. This resource is valuable for high-level operational and financial reporting."
+        },
+        "columns": [
+          {
+            "name": "policy_type",
+            "type": "STRING",
+            "mode": "NULLABLE",
+            "description": "This column contains the type of insurance policy associated with the claims."
+          },
+          {
+            "name": "claim_status",
+            "type": "STRING",
+            "mode": "NULLABLE",
+            "description": "This column holds the current status of the insurance claims."
+          },
+          {
+            "name": "total_claims",
+            "type": "INTEGER",
+            "mode": "NULLABLE",
+            "description": "This column stores the total count of claims."
+          },
+          {
+            "name": "total_claim_amount",
+            "type": "INTEGER",
+            "mode": "NULLABLE",
+            "description": "This column contains the aggregated financial value of all claims."
+          },
+          {
+            "name": "avg_claim_amount",
+            "type": "FLOAT",
+            "mode": "NULLABLE",
+            "description": "This column holds the average financial value per claim."
+          },
+          {
+            "name": "approved_claims",
+            "type": "INTEGER",
+            "mode": "NULLABLE",
+            "description": "This column stores the count of claims that have been approved."
+          }
+        ]
+      },
+      "anz-cloud-migration.analytics_layer.customer_risk_dashboard": {
+        "metadata": {
+          "table_name": "customer_risk_dashboard",
+          "dataset": "analytics_layer",
+          "project": "anz-cloud-migration",
+          "num_rows": 3,
+          "created": "2026-05-07 12:07:00.088000+00:00",
+          "modified": "2026-05-13 11:07:57.492000+00:00",
+          "description": "This table provides a summarized, daily snapshot of key risk indicators for each customer. It is designed to power the main Customer Risk Dashboard, aggregating data from various sources like transactions, account activity, and know-your-customer (KYC) information. The primary consumers are risk analysts, compliance officers, and business intelligence teams who use this data to monitor customer risk levels, identify high-risk individuals, and report on overall portfolio risk. The grain of this table is one row per customer, representing their most recent risk assessment."
+        },
+        "columns": [
+          {
+            "name": "risk_category",
+            "type": "STRING",
+            "mode": "NULLABLE",
+            "description": "This column holds the classification of customer risk."
+          },
+          {
+            "name": "total_customers",
+            "type": "INTEGER",
+            "mode": "NULLABLE",
+            "description": "This column contains the total count of customers within a specific category."
+          },
+          {
+            "name": "total_policies",
+            "type": "INTEGER",
+            "mode": "NULLABLE",
+            "description": "This column stores the total number of insurance policies associated with a category."
+          },
+          {
+            "name": "total_premium_collected",
+            "type": "INTEGER",
+            "mode": "NULLABLE",
+            "description": "This column represents the total monetary value of premiums collected for a category."
+          },
+          {
+            "name": "avg_coverage_amount",
+            "type": "FLOAT",
+            "mode": "NULLABLE",
+            "description": "This column holds the average monetary value of coverage provided for a category."
+          }
+        ]
+      },
+      "anz-cloud-migration.analytics_layer.policy_performance_dashboard": {
+        "metadata": {
+          "table_name": "policy_performance_dashboard",
+          "dataset": "analytics_layer",
+          "project": "anz-cloud-migration",
+          "num_rows": 5,
+          "created": "2026-05-07 12:07:02.308000+00:00",
+          "modified": "2026-05-12 10:35:40.598000+00:00",
+          "description": "This table provides a summarized view of insurance policy performance, aggregated to support high-level dashboards and reporting. It belongs to the Policy Analytics data domain and is primarily used by business analysts, product managers, and leadership to monitor key performance indicators across different policy segments. Each row represents a unique combination of policy type and policy tier, showing total counts, premium amounts, and average duration and coverage for that specific segment."
+        },
+        "columns": [
+          {
+            "name": "policy_type",
+            "type": "STRING",
+            "mode": "NULLABLE",
+            "description": "The high-level category of the insurance policy, such as 'Auto', 'Home', or 'Life'. This field is used to segment and analyze performance across different product lines."
+          },
+          {
+            "name": "policy_tier",
+            "type": "STRING",
+            "mode": "NULLABLE",
+            "description": "The classification tier assigned to a policy, typically based on underwriting criteria and risk assessment. Common values include 'Preferred', 'Standard', and 'High-Risk', and are used to evaluate performance within different risk segments."
+          },
+          {
+            "name": "total_policies",
+            "type": "INTEGER",
+            "mode": "NULLABLE",
+            "description": "The total number of active policies for the specified policy type and tier. This is a simple count and represents the size of the policy segment."
+          },
+          {
+            "name": "total_premium",
+            "type": "INTEGER",
+            "mode": "NULLABLE",
+            "description": "The sum of all written premiums for the policies within the specified type and tier, measured in the local currency (e.g., USD). This metric indicates the total revenue generated by this policy segment."
+          },
+          {
+            "name": "avg_policy_duration",
+            "type": "FLOAT",
+            "mode": "NULLABLE",
+            "description": "The average length of time, in days, that policies within this segment have been active. This metric is a key indicator of customer retention and loyalty for a given policy type and tier."
+          },
+          {
+            "name": "avg_coverage",
+            "type": "FLOAT",
+            "mode": "NULLABLE",
+            "description": "The average coverage limit or insured value across all policies in the specified segment, measured in the local currency (e.g., USD). This value helps in understanding the average financial exposure for a given policy type and tier."
+          }
+        ]
+      },
+      "anz-cloud-migration.landing_layer.claims_raw": {
+        "metadata": {
+          "table_name": "claims_raw",
+          "dataset": "landing_layer",
+          "project": "anz-cloud-migration",
+          "num_rows": 10,
+          "created": "2026-05-07 12:06:48.491000+00:00",
+          "modified": "2026-05-13 11:08:25.268000+00:00",
+          "description": "This table contains raw, unprocessed insurance claim data as it is ingested from source systems into the data warehouse. It serves as the initial landing area for all claim-related information before it undergoes cleaning, validation, and transformation. The primary consumers are data engineers building downstream data products and data analysts performing initial data validation. Each row represents a single, unique claim at the time of its submission."
+        },
+        "columns": [
+          {
+            "name": "claim_id",
+            "type": "INTEGER",
+            "mode": "NULLABLE",
+            "description": "A unique system-generated identifier assigned to each individual insurance claim. This ID serves as the primary key for tracking a claim throughout its entire lifecycle, from submission to settlement."
+          },
+          {
+            "name": "policy_id",
+            "type": "INTEGER",
+            "mode": "NULLABLE",
+            "description": "The unique identifier for the insurance policy against which the claim was filed. This ID links the claim to the specific policyholder, coverage details, and terms of the policy."
+          },
+          {
+            "name": "claim_date",
+            "type": "DATE",
+            "mode": "NULLABLE",
+            "description": "The date on which the policyholder officially submitted or reported the claim to the insurance company. This date marks the beginning of the claim processing lifecycle."
+          },
+          {
+            "name": "claim_amount",
+            "type": "INTEGER",
+            "mode": "NULLABLE",
+            "description": "The total monetary value requested by the policyholder for the claim, expressed in the local currency of the policy. This represents the initial claimed amount and may be adjusted during the assessment and settlement process."
+          },
+          {
+            "name": "claim_status",
+            "type": "STRING",
+            "mode": "NULLABLE",
+            "description": "The current stage of the claim within the processing workflow. Example values include 'Submitted', 'Under Review', 'Approved', 'Denied', or 'Paid'. This field indicates the claim's progress towards resolution."
+          }
+        ]
+      },
+      "anz-cloud-migration.landing_layer.policies_raw": {
+        "metadata": {
+          "table_name": "policies_raw",
+          "dataset": "landing_layer",
+          "project": "anz-cloud-migration",
+          "num_rows": 10,
+          "created": "2026-05-07 12:06:46.541000+00:00",
+          "modified": "2026-05-13 11:08:54.005000+00:00",
+          "description": "This table serves as the initial landing area for raw insurance policy data ingested from source policy administration systems. It falls within the Insurance Policy Management domain and contains fundamental details about each policy, such as coverage, premiums, and effective dates. Typical consumers include data engineering teams who use this data for downstream transformation into curated data marts, and data quality analysts who validate incoming data against source records. The grain of this table is one row per unique insurance policy."
+        },
+        "columns": [
+          {
+            "name": "policy_id",
+            "type": "INTEGER",
+            "mode": "NULLABLE",
+            "description": "The unique system-generated identifier assigned to a specific insurance policy. This ID serves as the primary key to uniquely identify a policy record across all related systems."
+          },
+          {
+            "name": "customer_id",
+            "type": "INTEGER",
+            "mode": "NULLABLE",
+            "description": "The unique identifier for the customer (policyholder) associated with this insurance policy. This ID is used to link the policy to the customer's master record, allowing for a consolidated view of all policies held by a single individual or entity."
+          },
+          {
+            "name": "policy_type",
+            "type": "STRING",
+            "mode": "NULLABLE",
+            "description": "The category or product line of the insurance policy. This field specifies the type of risk covered, such as 'Auto', 'Homeowners', 'Life', or 'Health'. The values are based on a standard list of company-approved insurance products."
+          },
+          {
+            "name": "coverage_amount",
+            "type": "INTEGER",
+            "mode": "NULLABLE",
+            "description": "The maximum monetary value that the insurance company will pay out for a covered loss under the terms of the policy. This value is expressed in the local currency (e.g., USD) and represents the limit of liability for the insurer."
+          },
+          {
+            "name": "premium_amount",
+            "type": "INTEGER",
+            "mode": "NULLABLE",
+            "description": "The cost of the insurance policy that the policyholder is required to pay for the coverage term. This amount is expressed in the local currency (e.g., USD) and typically represents the total premium for the policy term (e.g., annual or semi-annual)."
+          },
+          {
+            "name": "start_date",
+            "type": "DATE",
+            "mode": "NULLABLE",
+            "description": "The date on which the insurance policy coverage becomes active and effective. Any claims for incidents occurring on or after this date may be eligible for coverage, subject to the policy's terms and conditions."
+          },
+          {
+            "name": "end_date",
+            "type": "DATE",
+            "mode": "NULLABLE",
+            "description": "The date on which the insurance policy coverage is scheduled to expire. The policy is no longer in force after this date, and claims for incidents occurring after this date will not be covered unless the policy has been renewed."
+          }
+        ]
+      },
+      "anz-cloud-migration.landing_layer.policyholders_raw": {
+        "metadata": {
+          "table_name": "policyholders_raw",
+          "dataset": "landing_layer",
+          "project": "anz-cloud-migration",
+          "num_rows": 10,
+          "created": "2026-05-07 12:06:44.428000+00:00",
+          "modified": "2026-05-13 11:09:18.110000+00:00",
+          "description": "This table contains raw, unprocessed data about individual insurance policyholders, serving as the initial landing area for customer information ingested from source systems. It belongs to the Customer data domain and is primarily used by data engineering and data quality teams for staging and validation before the data is cleaned and loaded into downstream analytical tables. The grain of this table is one row per unique policyholder."
+        },
+        "columns": [
+          {
+            "name": "customer_id",
+            "type": "INTEGER",
+            "mode": "NULLABLE",
+            "description": "A unique numerical identifier assigned to each policyholder in the source system. This ID is used to track a customer across different systems and policies."
+          },
+          {
+            "name": "customer_name",
+            "type": "STRING",
+            "mode": "NULLABLE",
+            "description": "The full legal name of the policyholder as recorded in the source system. The format may be inconsistent (e.g., 'Last, First' or 'First Last') and may require standardization in downstream tables."
+          },
+          {
+            "name": "age",
+            "type": "INTEGER",
+            "mode": "NULLABLE",
+            "description": "The age of the policyholder in years at the time the data was ingested. This value is as-is from the source system and may not reflect the customer's current age."
+          },
+          {
+            "name": "city",
+            "type": "STRING",
+            "mode": "NULLABLE",
+            "description": "The city of the policyholder's primary residence as recorded in the source system. Data in this field may have inconsistencies in spelling or capitalization that are resolved in downstream, cleaned tables."
+          },
+          {
+            "name": "status",
+            "type": "STRING",
+            "mode": "NULLABLE",
+            "description": "The current status of the policyholder's account (e.g., 'Active', 'Inactive', 'Cancelled'). This reflects the customer's standing in the source system at the time of data ingestion."
+          }
+        ]
+      },
+      "anz-cloud-migration.trusted_layer.claims_trusted": {
+        "metadata": {
+          "table_name": "claims_trusted",
+          "dataset": "trusted_layer",
+          "project": "anz-cloud-migration",
+          "num_rows": 10,
+          "created": "2026-05-07 12:06:55.271000+00:00",
+          "modified": "2026-05-13 11:09:37.132000+00:00",
+          "description": "This table contains detailed information about individual insurance claims filed by customers. It serves as the primary source of truth for all claim-related activities within the Insurance Claims data domain. Typical consumers include claims adjusters for processing, financial analysts for tracking payouts, risk management for trend analysis, and business intelligence teams for reporting. The grain of this table is one row per unique insurance claim."
+        },
+        "columns": [
+          {
+            "name": "claim_id",
+            "type": "INTEGER",
+            "mode": "NULLABLE",
+            "description": "The unique system-generated identifier for a specific insurance claim. This serves as the primary key for identifying and tracking a single claim throughout its lifecycle."
+          },
+          {
+            "name": "policy_id",
+            "type": "INTEGER",
+            "mode": "NULLABLE",
+            "description": "The unique identifier for the insurance policy under which the claim was filed. This value links the claim to a specific policy record in the policy system."
+          },
+          {
+            "name": "customer_id",
+            "type": "INTEGER",
+            "mode": "NULLABLE",
+            "description": "The unique identifier for the customer who filed the claim. This value links the claim to a specific customer record in the customer master data."
+          },
+          {
+            "name": "customer_name",
+            "type": "STRING",
+            "mode": "NULLABLE",
+            "description": "The full legal name of the customer associated with the policy and the claim. This is sourced from the customer master record at the time the claim was filed."
+          },
+          {
+            "name": "policy_type",
+            "type": "STRING",
+            "mode": "NULLABLE",
+            "description": "The category of the insurance policy, such as 'Auto', 'Home', or 'Life'. This field is used to segment and analyze claims based on the line of business."
+          },
+          {
+            "name": "policy_tier",
+            "type": "STRING",
+            "mode": "NULLABLE",
+            "description": "The level of coverage for the policy, such as 'Bronze', 'Silver', 'Gold', or 'Platinum'. This indicates the quality or extent of the insurance plan and may influence claim handling rules."
+          },
+          {
+            "name": "claim_date",
+            "type": "DATE",
+            "mode": "NULLABLE",
+            "description": "The date on which the insurance claim was officially filed by the customer or a representative. This is a key date for tracking processing times and for financial reporting."
+          },
+          {
+            "name": "claim_amount",
+            "type": "INTEGER",
+            "mode": "NULLABLE",
+            "description": "The total monetary value requested by the customer in the claim, measured in the local currency. This is the initial amount before any adjustments or settlements."
+          },
+          {
+            "name": "claim_status",
+            "type": "STRING",
+            "mode": "NULLABLE",
+            "description": "The current stage of the claim in the processing workflow. Common values include 'Filed', 'In Review', 'Approved', 'Denied', or 'Settled'. This field tracks the claim's progress."
+          },
+          {
+            "name": "claim_severity",
+            "type": "STRING",
+            "mode": "NULLABLE",
+            "description": "A business-defined classification of the claim's financial or operational impact. Values are typically 'Low', 'Medium', 'High', or 'Catastrophic' and are used for prioritization and risk assessment."
+          },
+          {
+            "name": "settlement_flag",
+            "type": "INTEGER",
+            "mode": "NULLABLE",
+            "description": "A binary indicator showing whether the claim has been settled and a final payment has been made. A value of '1' means the claim is settled, and '0' means it is not yet settled or was denied."
+          }
+        ]
+      },
+      "anz-cloud-migration.trusted_layer.policies_trusted": {
+        "metadata": {
+          "table_name": "policies_trusted",
+          "dataset": "trusted_layer",
+          "project": "anz-cloud-migration",
+          "num_rows": 10,
+          "created": "2026-05-07 12:06:53.102000+00:00",
+          "modified": "2026-05-13 11:10:00.750000+00:00",
+          "description": "This table contains a consolidated and validated record of all insurance policies issued to customers. It serves as the primary source for policy-related analytics and reporting within the Insurance domain. Typical consumers include business analysts, actuaries, and finance teams who analyze policy performance, customer value, and overall risk exposure. The grain of this table is one row per unique insurance policy."
+        },
+        "columns": [
+          {
+            "name": "policy_id",
+            "type": "INTEGER",
+            "mode": "NULLABLE",
+            "description": "A unique system-generated identifier for each insurance policy. This is the primary key for the table and is used to uniquely identify a policy across all systems."
+          },
+          {
+            "name": "customer_id",
+            "type": "INTEGER",
+            "mode": "NULLABLE",
+            "description": "A unique system-generated identifier for the customer who holds the policy. This ID links the policy to a specific customer in the customer master data."
+          },
+          {
+            "name": "customer_name",
+            "type": "STRING",
+            "mode": "NULLABLE",
+            "description": "The full legal name of the customer who owns the policy. This is sourced from the customer master record at the time the policy was issued."
+          },
+          {
+            "name": "risk_category",
+            "type": "STRING",
+            "mode": "NULLABLE",
+            "description": "A classification of the policyholder's risk level, such as 'Low', 'Medium', or 'High'. This category is determined by underwriting models and influences premium calculations and policy terms."
+          },
+          {
+            "name": "policy_type",
+            "type": "STRING",
+            "mode": "NULLABLE",
+            "description": "The specific type of insurance product, for example, 'Auto', 'Home', 'Life', or 'Health'. This field categorizes the policy for product-specific analysis."
+          },
+          {
+            "name": "coverage_amount",
+            "type": "INTEGER",
+            "mode": "NULLABLE",
+            "description": "The maximum amount the insurance company will pay for a covered loss. This value is expressed in the local currency (e.g., USD) and represents the face value of the policy."
+          },
+          {
+            "name": "premium_amount",
+            "type": "INTEGER",
+            "mode": "NULLABLE",
+            "description": "The amount the customer pays for the insurance coverage, typically on a recurring basis (e.g., monthly, annually). This value is expressed in the local currency (e.g., USD)."
+          },
+          {
+            "name": "start_date",
+            "type": "DATE",
+            "mode": "NULLABLE",
+            "description": "The date on which the insurance policy coverage becomes effective. All policy benefits and obligations begin on this date."
+          },
+          {
+            "name": "end_date",
+            "type": "DATE",
+            "mode": "NULLABLE",
+            "description": "The date on which the insurance policy coverage expires or is terminated. After this date, the policy is no longer in force unless it is renewed."
+          },
+          {
+            "name": "policy_duration_days",
+            "type": "INTEGER",
+            "mode": "NULLABLE",
+            "description": "The total length of the policy term, calculated as the number of days between the start date and the end date. This is used for prorating calculations and analyzing policy tenure."
+          },
+          {
+            "name": "policy_tier",
+            "type": "STRING",
+            "mode": "NULLABLE",
+            "description": "A classification of the policy based on its features and coverage level, such as 'Basic', 'Standard', or 'Premium'. This tier often corresponds to different premium levels and benefits."
+          }
+        ]
+      },
+      "anz-cloud-migration.trusted_layer.policyholders_trusted": {
+        "metadata": {
+          "table_name": "policyholders_trusted",
+          "dataset": "trusted_layer",
+          "project": "anz-cloud-migration",
+          "num_rows": 10,
+          "created": "2026-05-07 12:06:50.916000+00:00",
+          "modified": "2026-05-13 11:10:20.771000+00:00",
+          "description": "This table contains master data for individual insurance policyholders. It serves as a central repository for demographic and status information within the Customer data domain. Typical consumers include Underwriting, Actuarial, and Marketing teams who use this data for risk assessment, pricing models, and targeted campaigns. The grain of this table is one row per unique policyholder."
+        },
+        "columns": [
+          {
+            "name": "customer_id",
+            "type": "INTEGER",
+            "mode": "NULLABLE",
+            "description": "A unique, system-generated identifier assigned to each policyholder. This ID is the primary key for this table and is used to link a policyholder to their policies, claims, and other related data across the warehouse."
+          },
+          {
+            "name": "customer_name",
+            "type": "STRING",
+            "mode": "NULLABLE",
+            "description": "The full legal name of the policyholder. This should align with the name on official identification documents provided during the policy application process."
+          },
+          {
+            "name": "age",
+            "type": "INTEGER",
+            "mode": "NULLABLE",
+            "description": "The age of the policyholder in years, calculated as of the most recent data refresh. This value is a key input for underwriting risk assessment and actuarial pricing models."
+          },
+          {
+            "name": "city",
+            "type": "STRING",
+            "mode": "NULLABLE",
+            "description": "The city of the policyholder's primary residential address as recorded in the customer master system. This is used for geographical analysis, regional marketing, and regulatory reporting."
+          },
+          {
+            "name": "status",
+            "type": "STRING",
+            "mode": "NULLABLE",
+            "description": "The current status of the policyholder's relationship with the company. Common values include 'Active' (has at least one active policy), 'Inactive' (no active policies but was a prior customer), or 'Prospect' (potential customer)."
+          },
+          {
+            "name": "risk_category",
+            "type": "STRING",
+            "mode": "NULLABLE",
+            "description": "A classification that categorizes the policyholder's overall insurance risk level (e.g., 'Low', 'Medium', 'High'). This category is determined by an internal underwriting model that considers factors like age, location, and claims history, and is used to inform pricing and policy terms."
+          }
+        ]
+      }
+    }
+  },
+  "decision": {
+    "action": "APPROVE",
+    "user_email": "abc@hcl.com",
+    "timestamp": "2026-05-20T04:43:41.709626+00:00",
+    "justification": "APPROVE by reviewer",
+    "edits": null,
+    "new_guardrail": null
+  },
+  "resolved_at": "2026-05-20T04:43:41.710452+00:00"
+}

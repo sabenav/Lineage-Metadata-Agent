@@ -1,0 +1,248 @@
+rules:
+- id: TMPL-B003
+  name: High Fanout With Stale Data
+  type: business_logic
+  condition: table_downstream_count > 5 and table_hours_since_update > 48
+  severity: HIGH
+  action: BLOCK
+  message: Table {table_name} feeds {table_downstream_count} consumers but is {table_hours_since_update}
+    hours stale - report would be dangerously misleading
+  created_by: template
+  created_at: '2026-05-20T00:00:00Z'
+  enabled: true
+  justification: A stale high-fanout table means many downstream reports are wrong.
+    Blocking prevents attestation of bad data.
+  priority: 25
+- id: TMPL-C003
+  name: PII Table With Downstream Consumers
+  type: compliance
+  condition: table_contains_pii and table_downstream_count > 3
+  severity: HIGH
+  action: REQUIRE_APPROVAL
+  message: PII table {table_name} feeds {table_downstream_count} downstream tables
+    - verify all consumers have data access approval
+  created_by: template
+  created_at: '2026-05-20T00:00:00Z'
+  enabled: false
+  justification: PII data flowing to many consumers increases exposure surface. Each
+    consumer must be approved.
+  priority: 20
+- id: TMPL-C002
+  name: Critical Table Stale - SLA Breach Risk
+  type: compliance
+  condition: table_criticality == 'HIGH' and table_hours_since_update > 24
+  severity: HIGH
+  action: REQUIRE_APPROVAL
+  message: HIGH criticality table {table_name} hasn't been updated in {table_hours_since_update}
+    hours - SLA breach risk
+  created_by: template
+  created_at: '2026-05-20T00:00:00Z'
+  enabled: false
+  justification: HIGH criticality tables are expected to refresh within 24 hours per
+    SLA. Stale data in report is misleading.
+  priority: 18
+- id: GR-004
+  name: PII Table Without Backup
+  type: compliance
+  condition: table_contains_pii and not table_has_backup
+  severity: HIGH
+  action: WARN
+  message: Table {table_name} contains PII but has no backup - compliance risk
+  created_by: system
+  created_at: '2026-05-20T00:00:00Z'
+  enabled: true
+  justification: PII tables must have recovery mechanisms per data governance policy.
+  priority: 15
+- id: TMPL-C001
+  name: Production Table Unclassified Criticality
+  type: compliance
+  condition: table_environment == 'production' and table_criticality == 'UNKNOWN'
+  severity: HIGH
+  action: REQUIRE_APPROVAL
+  message: Production table {table_name} has no criticality classification - cannot
+    assess blast radius
+  created_by: template
+  created_at: '2026-05-20T00:00:00Z'
+  enabled: false
+  justification: All production tables must be classified before automated report
+    generation.
+  priority: 15
+- id: TMPL-B001
+  name: Revenue Table Stale
+  type: business_logic
+  condition: '''revenue'' in table_name and table_hours_since_update > 12'
+  severity: HIGH
+  action: WARN
+  message: Revenue table {table_name} hasn't been updated in {table_hours_since_update}
+    hours - finance reports may be stale
+  created_by: template
+  created_at: '2026-05-20T00:00:00Z'
+  enabled: true
+  justification: Revenue tables feed daily finance settlement reports and must refresh
+    within 12 hours.
+  priority: 15
+- id: TMPL-L002
+  name: Single Point of Failure
+  type: risk_assessment
+  condition: table_upstream_count == 1 and table_downstream_count > 5
+  severity: HIGH
+  action: WARN
+  message: Table {table_name} has only 1 upstream source but feeds {table_downstream_count}
+    downstream tables - single point of failure
+  created_by: template
+  created_at: '2026-05-20T00:00:00Z'
+  enabled: false
+  justification: If the single upstream fails, all downstream consumers break.
+  priority: 12
+- id: GR-001
+  name: Empty Lineage Graph
+  type: data_quality
+  condition: lineage_edge_count == 0
+  severity: HIGH
+  action: WARN
+  message: Table {table_name} has no lineage edges - the generated report will be
+    partial
+  created_by: system
+  created_at: '2026-05-20T00:00:00Z'
+  enabled: true
+  justification: An empty lineage graph means no upstream/downstream relationships
+    were found.
+  priority: 10
+- id: GR-b35a9228
+  name: Minimum Row Count for Production Tables
+  type: data_quality
+  condition: table_num_rows < 100 and table_environment == 'production'
+  severity: HIGH
+  action: REQUIRE_APPROVAL
+  message: 'Production table {table_name} has only {table_num_rows} rows (expected:
+    >100)'
+  created_by: template
+  created_at: '2026-05-19T22:20:54.159827+00:00'
+  enabled: true
+  justification: Ensures production tables have sufficient data to be meaningful
+  priority: 10
+- id: GR-98a4655d
+  name: Stale Table Detection
+  type: data_quality
+  condition: table_hours_since_update > 168
+  severity: LOW
+  action: WARN
+  message: Table {table_name} hasn't been updated in {table_hours_since_update} hours
+    (>7 days)
+  created_by: template
+  created_at: '2026-05-19T22:32:24.695530+00:00'
+  enabled: true
+  justification: Identifies tables that haven't been updated recently and may be stale
+  priority: 10
+- id: TMPL-L001
+  name: Orphan Table - No Upstream Source
+  type: data_quality
+  condition: table_upstream_count == 0 and lineage_edge_count > 0
+  severity: MEDIUM
+  action: WARN
+  message: Table {table_name} has no upstream sources - may be an orphan or ingestion
+    point with missing lineage
+  created_by: template
+  created_at: '2026-05-20T00:00:00Z'
+  enabled: false
+  justification: Tables with downstream edges but no upstream are either raw ingestion
+    points or have broken lineage tracking.
+  priority: 10
+- id: GR-9acc0e21
+  name: Orphan
+  type: data_quality
+  condition: 'table_upstream_count == 0 and lineage_edge_count > 0
+
+
+    '
+  severity: MEDIUM
+  action: WARN
+  message: Tables with downstream edges but no upstream are either raw ingestion points
+    or have broken lineage tracking.
+  created_by: shrutigangwar154@gmail.com
+  created_at: '2026-05-20T05:30:30.428045+00:00'
+  enabled: true
+  justification: ''
+  priority: 10
+- id: GR-391e4873
+  name: Single Point of Failure Detection
+  type: risk_assessment
+  condition: table_downstream_count > 5 and table_has_backup == False
+  severity: MEDIUM
+  action: REQUIRE_APPROVAL
+  message: Table {table_name} feeds {table_downstream_count} downstream tables without
+    backup
+  created_by: template
+  created_at: '2026-05-20T05:54:17.621211+00:00'
+  enabled: true
+  justification: Flags tables with high fan-out as potential single points of failure
+  priority: 10
+- id: GR-003
+  name: Large Lineage Graph - Requires Approval
+  type: data_quality
+  condition: lineage_edge_count > 200
+  severity: MEDIUM
+  action: REQUIRE_APPROVAL
+  message: Lineage graph for {table_name} has {lineage_edge_count} edges - very large
+    graph may reduce LLM analysis quality
+  created_by: system
+  created_at: '2026-05-20T00:00:00Z'
+  enabled: true
+  justification: Very large graphs may be truncated. Human should verify scope before
+    proceeding.
+  priority: 8
+- id: TMPL-L003
+  name: Deep Lineage Chain - Too Many Hops
+  type: risk_assessment
+  condition: table_upstream_count > 10
+  severity: MEDIUM
+  action: WARN
+  message: Table {table_name} has {table_upstream_count} upstream sources - very deep
+    lineage chain increases failure risk
+  created_by: template
+  created_at: '2026-05-20T00:00:00Z'
+  enabled: false
+  justification: Deep chains mean data passes through many transformations, each a
+    potential failure or quality degradation point.
+  priority: 8
+- id: TMPL-B002
+  name: Very Low Row Count in Any Environment
+  type: business_logic
+  condition: table_num_rows < 10
+  severity: MEDIUM
+  action: WARN
+  message: Table {table_name} has only {table_num_rows} rows - analysis quality will
+    be very low
+  created_by: template
+  created_at: '2026-05-20T00:00:00Z'
+  enabled: false
+  justification: Tables with fewer than 10 rows produce unreliable LLM analysis -
+    likely test or seed data.
+  priority: 8
+- id: GR-002
+  name: High Downstream Fanout
+  type: risk_assessment
+  condition: table_downstream_count > 10
+  severity: MEDIUM
+  action: WARN
+  message: Table {table_name} feeds {table_downstream_count} downstream tables - high
+    blast radius if this table fails
+  created_by: system
+  created_at: '2026-05-20T00:00:00Z'
+  enabled: true
+  justification: Tables with many dependents are critical single points of failure.
+  priority: 5
+- id: TMPL-L004
+  name: No Downstream Consumers - Dead End Table
+  type: data_quality
+  condition: table_downstream_count == 0 and table_upstream_count > 0
+  severity: LOW
+  action: WARN
+  message: Table {table_name} has no downstream consumers - may be unused or end of
+    pipeline
+  created_by: template
+  created_at: '2026-05-20T00:00:00Z'
+  enabled: false
+  justification: Tables with no consumers may be deprecated candidates or missing
+    lineage registration.
+  priority: 5

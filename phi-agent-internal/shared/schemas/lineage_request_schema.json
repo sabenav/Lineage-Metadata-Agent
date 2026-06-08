@@ -1,0 +1,18 @@
+{
+  "type": "object",
+  "required": ["project_id"],
+  "properties": {
+    "project_id": {"type": "string"},
+    "location": {"type": "string"},
+    "dataset": {"type": "string"},
+    "table": {"type": "string"},
+    "model": {"type": "string"},
+    "lineage_file": {"type": "string"},
+    "save_lineage": {"type": "string"},
+    "output_md": {"type": "string"},
+    "output_pdf": {"type": "string"},
+    "run_id": {"type": "string"},
+    "max_retries": {"type": "integer"},
+    "generate_pdf": {"type": "boolean"}
+  }
+}

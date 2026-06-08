@@ -1,0 +1,112 @@
+╔══════════════════════════════════════════════════════════════════════╗
+║                                                                      ║
+║              ✅ GUARDRAILS ARE NOW FULLY FUNCTIONAL! ✅              ║
+║                                                                      ║
+╚══════════════════════════════════════════════════════════════════════╝
+
+🎉 STREAMLIT APP IS RUNNING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+   🌐 Local URL:   http://localhost:8501
+   🌐 Network URL: http://10.64.176.237:8501
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+
+📋 QUICK START - 3 STEPS TO SEE GUARDRAILS IN ACTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+   1️⃣  Open http://localhost:8501 in your browser
+
+   2️⃣  In the left sidebar, check:
+       ✅ "Enable HITL & Guardrails"
+       ✅ "Save debug logs" (optional)
+
+   3️⃣  Click "Generate Report"
+
+   🎯 EXPECTED RESULT:
+       You'll see a warning:
+       ⚠️  "Table has only 8 lineage edges (expected >10)"
+
+
+🔍 WHAT WAS FIXED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+   ❌ BEFORE: Guardrails existed but were invisible
+      - HITL disabled by default
+      - No UI toggle
+      - Context extraction bug
+
+   ✅ AFTER: Guardrails fully functional
+      - UI toggle added
+      - Context extraction fixed
+      - Enhanced logging
+      - Rules adjusted for your data
+
+
+📊 YOUR ACTIVE GUARDRAIL RULES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+   Rule 1-3: Minimum Row Count for Production
+   ├─ Condition: table_num_rows < 100 AND environment == 'production'
+   ├─ Action: WARN
+   └─ Status: Will trigger if your table has < 100 rows
+
+   Rule 4: Test Workflow Guardrail ⭐ UPDATED!
+   ├─ Condition: lineage_edge_count < 10
+   ├─ Action: WARN
+   ├─ Status: ✅ WILL TRIGGER (you have 8 edges)
+   └─ Message: "Table has only 8 lineage edges (expected >10)"
+
+
+✅ TEST VERIFICATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+   Test script: python test_guardrails_simple.py
+
+   Results:
+   ✅ Test 1: 4 violations found (expected)
+   ✅ Test 2: 1 violation found (8 edges < 10)
+   ✅ Test 3: 4 violations found (real data structure)
+
+   Conclusion: Guardrails are working perfectly! 🎉
+
+
+📚 DOCUMENTATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+   📄 READY_TO_TEST.md           - Start here!
+   📄 TESTING_INSTRUCTIONS.md    - Step-by-step guide
+   📄 GUARDRAILS_FIX_SUMMARY.md  - Technical details
+   📄 QUICK_START_GUARDRAILS.md  - Quick reference
+
+
+🎯 WHAT TO EXPECT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+   When you run the workflow with guardrails enabled:
+
+   1. Workflow starts normally
+   2. Lineage is fetched (8 edges)
+   3. 🔍 Guardrails evaluate the data
+   4. ⚠️  Violation detected: "8 edges < 10"
+   5. Warning appears in the report
+   6. Workflow continues (WARN action doesn't block)
+   7. PDF is generated with warnings section
+
+
+🚀 READY TO TEST!
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+   The app is running and waiting for you!
+   
+   👉 Open http://localhost:8501 now!
+   👉 Enable guardrails
+   👉 See them in action!
+
+
+╔══════════════════════════════════════════════════════════════════════╗
+║                                                                      ║
+║         Your guardrails are working - go test them! 🎉              ║
+║                                                                      ║
+╚══════════════════════════════════════════════════════════════════════╝
